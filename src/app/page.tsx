@@ -1,65 +1,66 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import { Mic } from "lucide-react"
+
+import { useVowelDetector } from "@/hooks/use-vowel-detector"
+import { ControlPanel } from "@/components/control-panel"
+
+export default function VowelDetectorPage() {
+  const { canvasRef, startAudio, isAudioInitialized, prediction, errorMessage, ...controls } = useVowelDetector()
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen flex flex-col">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 space-y-12">
+        <div className="text-center space-y-1">
+          <h1 className="text-2xl font-light tracking-tight text-foreground">Detector de Vocales</h1>
+          <p className="text-sm text-muted-foreground">IA Neural • Tiempo Real</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="relative w-full max-w-3xl aspect-video bg-background border border-border/50 rounded-lg overflow-hidden">
+          {!isAudioInitialized && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/95 backdrop-blur-sm z-10">
+              <button
+                onClick={startAudio}
+                className="px-8 py-3 bg-foreground text-background font-medium rounded flex items-center gap-2 hover:opacity-80 transition-opacity"
+              >
+                <Mic className="w-4 h-4" />
+                Iniciar
+              </button>
+            </div>
+          )}
+          <canvas ref={canvasRef} width={800} height={450} className="w-full h-full" />
+
+          {controls.isPredicting && prediction && (
+            <div className="absolute top-6 right-6 bg-background/80 backdrop-blur-md p-4 rounded border border-border/50">
+              <div className="text-5xl font-extralight text-foreground tabular-nums">{prediction.label}</div>
+              <div className="text-xs text-muted-foreground text-right mt-1 tabular-nums">
+                {(prediction.confidence * 100).toFixed(0)}%
+              </div>
+            </div>
+          )}
         </div>
-      </main>
+
+        <ControlPanel isAudioInitialized={isAudioInitialized} {...controls} />
+
+        {errorMessage && (
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-foreground text-background px-6 py-3 rounded text-sm">
+            {errorMessage}
+          </div>
+        )}
+      </div>
+
+      <footer className="w-full border-t border-border/50 bg-muted/30 py-6 px-6">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+          <div className="text-sm text-muted-foreground">
+            <p className="font-medium text-foreground">© {new Date().getFullYear()} Astudillo Pérez Edwin Uriel</p>
+            <p className="text-xs mt-1">ESCOM</p>
+          </div>
+          <div className="text-sm text-muted-foreground">
+            <p className="font-medium text-foreground">Procesamiento Digital de Señales</p>
+            <p className="text-xs mt-1">Prof. Jacqueline Arzate Gordillo</p>
+          </div>
+        </div>
+      </footer>
     </div>
-  );
+  )
 }
